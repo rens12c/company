@@ -26,3 +26,4 @@ dist-ssr
 *.local
 debug-*.png
 debug-*.jpg
+.vercel
