@@ -70,22 +70,30 @@ export default function ManageProducts() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
   async function loadBrands() {
-    const { data } = await supabase
+    const { data: brandsData, error: bErr } = await supabase
       .from('brands')
-      .select('*, category:categories(name)')
+      .select('*')
       .order('name')
-    if (data) {
-      const { data: counts } = await supabase
-        .from('variants')
-        .select('brand_id')
-      const variantCounts: Record<string, number> = {}
-      if (counts) {
-        for (const v of counts) {
-          variantCounts[v.brand_id] = (variantCounts[v.brand_id] || 0) + 1
-        }
+    if (bErr || !brandsData) return
+
+    const { data: cats } = await supabase.from('categories').select('id,name')
+    const catMap = new Map((cats || []).map((c) => [c.id, c.name]))
+
+    const { data: counts } = await supabase.from('variants').select('brand_id')
+    const variantCounts: Record<string, number> = {}
+    if (counts) {
+      for (const v of counts) {
+        variantCounts[v.brand_id] = (variantCounts[v.brand_id] || 0) + 1
       }
-      setBrands(data.map((b) => ({ ...b, variant_count: variantCounts[b.id] || 0 })))
     }
+
+    setBrands(
+      brandsData.map((b) => ({
+        ...b,
+        category: { name: catMap.get(b.category_id) || '-' },
+        variant_count: variantCounts[b.id] || 0,
+      }))
+    )
   }
 
   useEffect(() => {
