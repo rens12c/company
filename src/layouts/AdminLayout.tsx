@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Package, FolderTree, FilePlus, LogOut, Menu, X, AlertTriangle } from 'lucide-react'
-import { supabaseConfigError } from '../lib/supabase'
+import { supabase, supabaseConfigError } from '../lib/supabase'
 
 const sidebarLinks = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
@@ -12,8 +12,44 @@ const sidebarLinks = [
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [checking, setChecking] = useState(true)
   const location = useLocation()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      if (!data.session) {
+        navigate('/login', { replace: true })
+      } else {
+        setChecking(false)
+      }
+    })
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) navigate('/login', { replace: true })
+    })
+
+    return () => {
+      active = false
+      authListener.subscription.unsubscribe()
+    }
+  }, [navigate])
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    navigate('/login', { replace: true })
+  }
+
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-500 text-sm">
+        Memeriksa sesi login...
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex overflow-x-hidden">
@@ -53,7 +89,7 @@ export default function AdminLayout() {
               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-500 hover:bg-gray-100 transition-colors">
               Back to Site
             </button>
-            <button onClick={() => navigate('/login')}
+            <button onClick={handleLogout}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 transition-colors mt-0.5">
               <LogOut size={17} />
               Logout
