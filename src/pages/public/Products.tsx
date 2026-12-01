@@ -10,11 +10,13 @@ export default function Products() {
   const [categories, setCategories] = useState<Category[]>([])
   const [brands, setBrands] = useState<Brand[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     async function loadData() {
       setLoading(true)
-      const { data: cats } = await supabase.from('categories').select('*').order('name')
+      setError(null)
+      const { data: cats, error: catsErr } = await supabase.from('categories').select('*').order('name')
       if (cats) setCategories(cats)
 
       let query = supabase.from('brands').select('*, category:categories(name, slug), variants:variants(count)')
@@ -22,8 +24,9 @@ export default function Products() {
         const { data: cat } = await supabase.from('categories').select('id').eq('slug', selectedCategory).single()
         if (cat) query = query.eq('category_id', cat.id)
       }
-      const { data: brs } = await query.order('name')
+      const { data: brs, error: brandsErr } = await query.order('name')
       if (brs) setBrands(brs)
+      if (catsErr || brandsErr) setError((catsErr || brandsErr)!.message)
       setLoading(false)
     }
     loadData()
@@ -71,6 +74,13 @@ export default function Products() {
               <h1 className="text-2xl font-bold text-gray-900">Products</h1>
               <p className="text-sm text-gray-500 mt-1">{brands.length} brand(s)</p>
             </div>
+
+            {error && (
+              <div className="mb-6 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-4">
+                <p className="font-medium">Gagal memuat produk dari database</p>
+                <p className="mt-1 text-red-600">{error}</p>
+              </div>
+            )}
 
             {loading ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger">

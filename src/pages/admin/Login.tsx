@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
-import { LogIn } from 'lucide-react'
+import { supabase, supabaseConfigError } from '../../lib/supabase'
+import { LogIn, AlertTriangle } from 'lucide-react'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -23,6 +23,12 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
+        {supabaseConfigError && (
+          <div className="mb-4 bg-red-600 text-white text-xs sm:text-sm rounded-lg px-4 py-3 flex items-start gap-2">
+            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+            <span>{supabaseConfigError}</span>
+          </div>
+        )}
         <div className="text-center mb-6">
           <img src="/logo.jpeg" alt="Logo" className="h-12 w-auto mx-auto" />
           <h1 className="mt-3 text-xl font-bold text-gray-900">Admin Login</h1>

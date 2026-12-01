@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Package, FolderTree, FilePlus, LogOut, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Package, FolderTree, FilePlus, LogOut, Menu, X, AlertTriangle } from 'lucide-react'
+import { supabaseConfigError } from '../lib/supabase'
 
 const sidebarLinks = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
@@ -62,6 +63,12 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
+        {supabaseConfigError && (
+          <div className="bg-red-600 text-white text-xs sm:text-sm px-4 py-2.5 flex items-start gap-2">
+            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+            <span>{supabaseConfigError}</span>
+          </div>
+        )}
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-20">
           <button className="lg:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
             onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle sidebar">
